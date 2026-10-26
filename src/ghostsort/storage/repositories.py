@@ -26,9 +26,22 @@ from ghostsort.domain.models import (
 )
 
 
-class FileRepository:
-    def __init__(self, conn: sqlite3.Connection):
-        self.conn = conn
+class BaseRepository:
+    """Base repository supporting either a Database manager or an explicit sqlite3.Connection."""
+
+    def __init__(self, db_or_conn: Any):
+        self._db_or_conn = db_or_conn
+
+    @property
+    def conn(self) -> sqlite3.Connection:
+        if hasattr(self._db_or_conn, "get_connection"):
+            return self._db_or_conn.get_connection()
+        return self._db_or_conn
+
+
+class FileRepository(BaseRepository):
+    def __init__(self, db_or_conn: Any):
+        super().__init__(db_or_conn)
 
     def upsert(self, file: FileRecord):
         with self.conn:
@@ -84,8 +97,9 @@ class FileRepository:
                 file.duplicate_group_id, file.error_message
             ))
 
-            # Update FTS index if available
+            # Update FTS index if available (delete stale record first to avoid duplicate results)
             try:
+                self.conn.execute("DELETE FROM file_search_index WHERE file_id = ?", (file.id,))
                 self.conn.execute("""
                 INSERT INTO file_search_index (file_id, name, path, extension, category, extracted_text)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -227,7 +241,20 @@ class FileRepository:
 
     def delete_by_path(self, path: str):
         with self.conn:
+            cur = self.conn.cursor()
+            cur.execute("SELECT id FROM file_records WHERE path = ?", (path,))
+            row = cur.fetchone()
+            if row:
+                file_id = row[0]
+                try:
+                    self.conn.execute("DELETE FROM file_search_index WHERE file_id = ?", (file_id,))
+                except Exception:
+                    pass
             self.conn.execute("DELETE FROM file_records WHERE path = ?", (path,))
+
+    def clear_duplicate_markers(self):
+        with self.conn:
+            self.conn.execute("UPDATE file_records SET is_duplicate = 0, duplicate_group_id = NULL")
 
     def clear(self):
         with self.conn:
@@ -265,9 +292,9 @@ class FileRepository:
         )
 
 
-class RuleRepository:
-    def __init__(self, conn: sqlite3.Connection):
-        self.conn = conn
+class RuleRepository(BaseRepository):
+    def __init__(self, db_or_conn: Any):
+        super().__init__(db_or_conn)
 
     def list_rules(self, enabled_only: bool = False) -> List[OrganizationRule]:
         cur = self.conn.cursor()
@@ -314,9 +341,9 @@ class RuleRepository:
             self.conn.execute("DELETE FROM organization_rules WHERE id = ?", (rule_id,))
 
 
-class PlanRepository:
-    def __init__(self, conn: sqlite3.Connection):
-        self.conn = conn
+class PlanRepository(BaseRepository):
+    def __init__(self, db_or_conn: Any):
+        super().__init__(db_or_conn)
 
     def save_plan(self, plan: OperationPlan):
         with self.conn:
@@ -528,9 +555,9 @@ class PlanRepository:
         return items
 
 
-class SessionRepository:
-    def __init__(self, conn: sqlite3.Connection):
-        self.conn = conn
+class SessionRepository(BaseRepository):
+    def __init__(self, db_or_conn: Any):
+        super().__init__(db_or_conn)
 
     def save_session(self, session: ScanSession):
         with self.conn:
@@ -569,9 +596,9 @@ class SessionRepository:
         )
 
 
-class SettingsRepository:
-    def __init__(self, conn: sqlite3.Connection):
-        self.conn = conn
+class SettingsRepository(BaseRepository):
+    def __init__(self, db_or_conn: Any):
+        super().__init__(db_or_conn)
 
     def get(self, key: str, default: Any = None) -> Any:
         cur = self.conn.cursor()

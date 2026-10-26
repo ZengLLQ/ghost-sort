@@ -39,10 +39,12 @@ class FileOperationExecutor:
             if not src.exists():
                 raise StalePlanError(f"Source file disappeared: {src}")
 
-            # Verify source mtime has not changed
-            current_mtime = src.stat().st_mtime
-            if abs(current_mtime - item.source_mtime) > 0.001:
+            # Verify source mtime and size have not changed
+            src_stat = src.stat()
+            if abs(src_stat.st_mtime - item.source_mtime) > 0.001:
                 raise StalePlanError(f"Source file was modified after planning: {src}")
+            if src_stat.st_size != item.file_size:
+                raise StalePlanError(f"Source file size changed after planning: {src}")
 
             # Verify destination does not exist
             if dst.exists():
@@ -82,10 +84,13 @@ class FileOperationExecutor:
             return False
 
     def _execute_same_volume_move(self, src: Path, dst: Path):
-        """Atomic rename on same volume using os.replace or Path.rename."""
+        """Atomic rename on same volume without silent overwrite."""
         src_ext = to_extended_path(src)
         dst_ext = to_extended_path(dst)
-        os.replace(src_ext, dst_ext)
+        try:
+            os.rename(src_ext, dst_ext)
+        except FileExistsError:
+            raise SafetyError(f"Destination collision detected during atomic move: {dst}")
 
     def _execute_cross_volume_move(self, src: Path, dst: Path, item: OperationItem):
         """
@@ -111,8 +116,11 @@ class FileOperationExecutor:
             if temp_dest.stat().st_size != src.stat().st_size:
                 raise SafetyError("Cross-volume copy size verification failed.")
 
-            # Commit final destination
-            os.replace(temp_dest, dst)
+            # Commit final destination without silent overwrite
+            try:
+                os.rename(temp_dest, dst)
+            except FileExistsError:
+                raise SafetyError(f"Destination collision detected during cross-volume commit: {dst}")
 
             # Destination verified. Now remove source.
             os.remove(src)
@@ -128,6 +136,8 @@ class FileOperationExecutor:
 
     def _execute_copy(self, src: Path, dst: Path):
         """Safe verified copy."""
+        if dst.exists():
+            raise SafetyError(f"Destination already exists: {dst}")
         shutil.copy2(src, dst)
 
     def _record_status(self, item: OperationItem, status: OperationStatus, details: str):

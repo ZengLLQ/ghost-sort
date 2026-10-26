@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 from PySide6.QtGui import QColor, QFont, QFontDatabase
 
+from ghostsort.utils.resource_paths import get_resource_path
+
 # Exact Design Tokens from DESIGN.md and tokens.json
 COLOR_OBSIDIAN = "#0f1011"
 COLOR_ABYSS = "#090a0b"
@@ -35,9 +37,9 @@ def init_fonts():
     if _FONTS_INITIALIZED:
         return
 
-    font_dir = Path("assets/fonts")
+    font_dir = get_resource_path("assets/fonts")
     if not font_dir.exists():
-        font_dir = Path("Roboto_Mono/static")
+        font_dir = get_resource_path("Roboto_Mono/static")
 
     if font_dir.exists():
         for ttf in font_dir.glob("*.ttf"):

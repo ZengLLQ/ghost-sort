@@ -95,13 +95,16 @@ class PathValidator:
 
     @classmethod
     def check_cycle(cls, source: Path | str, destination: Path | str) -> bool:
-        """Verify that moving source to destination will not create a directory loop."""
-        s = Path(source).resolve()
-        d = Path(destination).resolve()
+        """Verify that moving source to destination will not create a directory loop or self-nesting."""
+        try:
+            s = Path(source).resolve()
+            d = Path(destination).resolve()
 
-        if s == d:
+            if s == d:
+                return True
+            # Destination cannot be identical to source or inside any descendant of source
+            if d == s or s in d.parents:
+                return True
+            return False
+        except Exception:
             return True
-        # If source is a directory and destination is inside source
-        if s.is_dir() and (d == s or s in d.parents):
-            return True
-        return False

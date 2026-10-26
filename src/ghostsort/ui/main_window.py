@@ -52,15 +52,14 @@ class MainWindow(QMainWindow):
         # Apply global theme stylesheet
         self.setStyleSheet(get_application_stylesheet())
 
-        # Initialize Storage and Services
+        # Initialize Storage and Services with thread-local Database manager
         self.db = db or Database()
-        conn = self.db.get_connection()
 
-        self.file_repo = FileRepository(conn)
-        self.rule_repo = RuleRepository(conn)
-        self.plan_repo = PlanRepository(conn)
-        self.session_repo = SessionRepository(conn)
-        self.settings_repo = SettingsRepository(conn)
+        self.file_repo = FileRepository(self.db)
+        self.rule_repo = RuleRepository(self.db)
+        self.plan_repo = PlanRepository(self.db)
+        self.session_repo = SessionRepository(self.db)
+        self.settings_repo = SettingsRepository(self.db)
 
         self.scan_service = ScanService(self.file_repo, self.session_repo)
         self.settings_service = SettingsService(self.settings_repo, self.rule_repo)

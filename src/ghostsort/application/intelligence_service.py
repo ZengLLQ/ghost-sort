@@ -44,6 +44,7 @@ class IntelligenceService:
         cancel_check: Optional[Callable[[], bool]] = None
     ) -> List[DuplicateGroup]:
         """Detect exact duplicate groups across inventory."""
+        self.file_repo.clear_duplicate_markers()
         files = self.file_repo.list_all(limit=100000)
         detector = DuplicateDetector(cancel_check=cancel_check)
         groups = detector.detect_duplicates(files, progress_callback=progress_callback)

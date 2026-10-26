@@ -67,17 +67,28 @@ def verify_signature_match(file_path: Path | str) -> Tuple[bool, bool, str]:
         # Unknown signature, cannot confirm mismatch
         return False, False, detected_mime or "application/octet-stream"
 
-    # Office open XML documents (docx, xlsx, pptx) are packaged as zip files
-    zip_extensions = {"zip", "docx", "xlsx", "pptx", "jar", "apk"}
-    jpeg_extensions = {"jpg", "jpeg", "jpe"}
+    # If the file has no extension at all, it's untyped, not a deceptive extension mismatch
+    if not ext:
+        return True, False, detected_mime or "application/octet-stream"
 
-    if detected_fmt == "zip" and ext in zip_extensions:
-        return True, False, "application/zip" if ext == "zip" else f"application/vnd.openxmlformats-{ext}"
+    # Format-to-extension compatibility mappings
+    format_compat = {
+        "zip": {"zip", "docx", "xlsx", "pptx", "jar", "apk", "cbz"},
+        "jpeg": {"jpg", "jpeg", "jpe", "jfif"},
+        "png": {"png"},
+        "gif": {"gif"},
+        "pdf": {"pdf"},
+        "exe": {"exe", "dll", "sys", "scr", "msi"},
+        "mp4": {"mp4", "m4v", "mov", "m4a"},
+        "mp3": {"mp3"},
+        "flac": {"flac"},
+        "ogg": {"ogg", "oga", "ogv", "opus"},
+        "7z": {"7z"},
+        "rar": {"rar"},
+    }
 
-    if detected_fmt == "jpeg" and ext in jpeg_extensions:
-        return True, False, "image/jpeg"
-
-    if detected_fmt == ext:
+    allowed_exts = format_compat.get(detected_fmt, {detected_fmt})
+    if ext in allowed_exts:
         return True, False, detected_mime or "application/octet-stream"
 
     # Signature is known, but does not match extension!

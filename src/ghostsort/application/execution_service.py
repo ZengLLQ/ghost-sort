@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
 from typing import Callable, Optional
 
 from ghostsort.domain.enums import OperationStatus
@@ -42,10 +43,13 @@ class ExecutionService:
             success = self.executor.execute_item(item)
             if success:
                 success_count += 1
-                # Update file record path in inventory
+                # Update file record path, name, and extension in inventory
                 rec = self.file_repo.get_by_id(item.file_id)
                 if rec:
-                    rec.path = item.destination_path
+                    dst_p = Path(item.destination_path)
+                    rec.path = str(dst_p)
+                    rec.name = dst_p.name
+                    rec.extension = dst_p.suffix.lower()
                     self.file_repo.upsert(rec)
 
             if progress_callback:

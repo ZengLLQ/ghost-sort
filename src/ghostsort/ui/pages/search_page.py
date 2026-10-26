@@ -208,4 +208,6 @@ class SearchPage(QWidget):
 
         rec = self.results[rows[0].row()]["record"]
         if Path(rec.path).exists():
-            subprocess.run(["explorer", f"/select,{rec.path}"])
+            import os
+            norm = os.path.normpath(rec.path)
+            subprocess.Popen(["explorer", f"/select,{norm}"])

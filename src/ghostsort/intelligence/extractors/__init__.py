@@ -4,18 +4,22 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from ghostsort.intelligence.extractors.archive import ZipExtractor
 from ghostsort.intelligence.extractors.audio import AudioExtractor
 from ghostsort.intelligence.extractors.base import BaseExtractor
 from ghostsort.intelligence.extractors.images import ImageExtractor
 from ghostsort.intelligence.extractors.office import OfficeExtractor
 from ghostsort.intelligence.extractors.pdf import PdfExtractor
 from ghostsort.intelligence.extractors.text import TextExtractor
+from ghostsort.intelligence.extractors.video import VideoExtractor
 
 EXTRACTORS: List[BaseExtractor] = [
     PdfExtractor(),
     OfficeExtractor(),
     ImageExtractor(),
     AudioExtractor(),
+    VideoExtractor(),
+    ZipExtractor(),
     TextExtractor(),
 ]
 

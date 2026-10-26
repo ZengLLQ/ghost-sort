@@ -43,8 +43,16 @@ class SearchEngine:
             # Fallback to broad search
             candidates = self.file_repo.list_all(search_query=tokens[0], category=category, limit=limit * 2)
 
-        results = []
+        # Deduplicate candidates by file ID
+        seen_ids = set()
+        unique_candidates = []
         for rec in candidates:
+            if rec.id not in seen_ids:
+                seen_ids.add(rec.id)
+                unique_candidates.append(rec)
+
+        results = []
+        for rec in unique_candidates:
             if category and category != "All" and rec.category != category:
                 continue
 

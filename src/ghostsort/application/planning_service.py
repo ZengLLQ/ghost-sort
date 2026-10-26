@@ -1,6 +1,7 @@
 """Organization planning and pre-execution validation service."""
 from __future__ import annotations
 
+import os
 import time
 import uuid
 from pathlib import Path
@@ -116,13 +117,15 @@ class PlanningService:
     def validate_plan(self, plan: OperationPlan) -> bool:
         """
         Verify safety rules for every proposed item in the plan:
-        - Source exists and has unchanged mtime
+        - Source exists and has unchanged mtime and size
         - Destination root containment
         - No protected system path violation
         - No cycle creation
+        - No intra-plan destination collision
         """
         dest_root = Path(plan.destination_root).resolve()
         is_all_valid = True
+        reserved_destinations: set[str] = set()
 
         for item in plan.items:
             if not item.selected:
@@ -136,7 +139,8 @@ class PlanningService:
                 PathValidator.validate_source_path(src)
 
                 # Check if file modified since plan was created
-                if abs(src.stat().st_mtime - item.source_mtime) > 0.001:
+                stat = src.stat()
+                if abs(stat.st_mtime - item.source_mtime) > 0.001 or stat.st_size != item.file_size:
                     item.status = OperationStatus.PLANNED
                     item.error_message = "Source file was modified after plan creation. Re-scan required."
                     item.selected = False
@@ -146,7 +150,17 @@ class PlanningService:
                 # 2. Destination validation
                 PathValidator.validate_destination_path(dst, dest_root, allow_existing=False)
 
-                # 3. Cycle prevention
+                # 3. Intra-plan collision check (Windows case-insensitive normalized path)
+                dst_norm = os.path.normcase(os.path.normpath(str(dst.resolve())))
+                if dst_norm in reserved_destinations:
+                    item.status = OperationStatus.PLANNED
+                    item.error_message = f"Plan collision: destination '{dst.name}' is targeted by multiple items."
+                    item.selected = False
+                    is_all_valid = False
+                    continue
+                reserved_destinations.add(dst_norm)
+
+                # 4. Cycle prevention
                 if PathValidator.check_cycle(src, dst):
                     item.status = OperationStatus.PLANNED
                     item.error_message = "Cycle detected: cannot move folder into itself."

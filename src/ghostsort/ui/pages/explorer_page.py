@@ -233,8 +233,9 @@ class ExplorerPage(QWidget):
 
         rec = self.table_model.get_file(selected_indexes[0].row())
         if rec and Path(rec.path).exists():
-            # Use Windows explorer /select to highlight the exact file safely
-            subprocess.run(["explorer", f"/select,{rec.path}"])
+            # Use Windows explorer /select to highlight the exact file safely (non-blocking)
+            norm = os.path.normpath(rec.path)
+            subprocess.Popen(["explorer", f"/select,{norm}"])
 
     def _copy_path_to_clipboard(self):
         selected_indexes = self.table_view.selectionModel().selectedRows()

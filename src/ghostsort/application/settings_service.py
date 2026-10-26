@@ -7,6 +7,7 @@ from typing import Any, Dict, List
 
 from ghostsort.domain.models import OrganizationRule
 from ghostsort.storage.repositories import RuleRepository, SettingsRepository
+from ghostsort.utils.resource_paths import get_resource_path
 
 
 class SettingsService:
@@ -36,7 +37,7 @@ class SettingsService:
         """Seed default rules and settings if the repository is empty."""
         existing_rules = self.rule_repo.list_rules()
         if not existing_rules:
-            config_rules_file = Path("config/default_rules.json")
+            config_rules_file = get_resource_path("config/default_rules.json")
             if config_rules_file.exists():
                 try:
                     with open(config_rules_file, "r", encoding="utf-8") as f:
@@ -48,7 +49,7 @@ class SettingsService:
                     pass
 
         # Ensure default settings
-        config_settings_file = Path("config/default_settings.json")
+        config_settings_file = get_resource_path("config/default_settings.json")
         if config_settings_file.exists():
             try:
                 with open(config_settings_file, "r", encoding="utf-8") as f:

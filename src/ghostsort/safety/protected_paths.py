@@ -49,11 +49,15 @@ def get_protected_directories() -> List[Path]:
         protected.add(p / ".ssh")
         protected.add(p / ".aws")
         protected.add(p / ".gnupg")
+        protected.add(p / ".azure")
+        protected.add(p / ".kube")
+        protected.add(p / ".docker")
 
     # Volume roots themselves (e.g. C:\)
     # Never allow treating C:\ as an organized leaf or moving into drive root blindly
-    for drive in ["C:", "D:", "E:", "F:", "G:"]:
-        drive_path = Path(f"{drive}\\")
+    import string
+    for letter in string.ascii_uppercase:
+        drive_path = Path(f"{letter}:\\")
         if drive_path.exists():
             protected.add(drive_path.resolve())
 
@@ -96,7 +100,8 @@ def is_path_protected(target_path: Path | str) -> bool:
     name_lower = resolved.name.lower()
     if name_lower in {
         "ntuser.dat", "ntuser.ini", "bootmgr", "bootnxt", "pagefile.sys",
-        "hiberfil.sys", "swapfile.sys", "desktop.ini", "thumbs.db"
+        "hiberfil.sys", "swapfile.sys", "desktop.ini", "thumbs.db",
+        "autorun.inf", "config.sys", "io.sys"
     }:
         return True
 
