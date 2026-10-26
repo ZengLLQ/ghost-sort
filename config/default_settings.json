@@ -1,0 +1,50 @@
+{
+  "general": {
+    "theme": "dark",
+    "data_directory": "",
+    "log_level": "INFO",
+    "max_history_days": 90,
+    "check_updates": false
+  },
+  "scanner": {
+    "recursive": true,
+    "follow_symlinks": false,
+    "max_file_size_mb": 500,
+    "ignore_hidden": true,
+    "excluded_folder_names": [
+      ".git",
+      ".svn",
+      ".hg",
+      "node_modules",
+      "__pycache__",
+      ".venv",
+      "venv",
+      ".idea",
+      ".vscode",
+      "$RECYCLE.BIN",
+      "System Volume Information",
+      "AppData"
+    ],
+    "excluded_extensions": [
+      ".tmp",
+      ".crdownload",
+      ".part",
+      ".lock"
+    ]
+  },
+  "intelligence": {
+    "enable_content_extraction": true,
+    "max_text_extract_chars": 50000,
+    "confidence_threshold_high": 0.85,
+    "confidence_threshold_review": 0.50,
+    "verify_file_signatures": true,
+    "extract_exif_metadata": true,
+    "enable_semantic_search": false
+  },
+  "organization": {
+    "default_destination_root": "",
+    "default_conflict_policy": "suggest_name",
+    "create_backup_before_move": false,
+    "safe_mode": true
+  }
+}

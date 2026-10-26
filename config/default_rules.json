@@ -1,0 +1,164 @@
+[
+  {
+    "id": "rule_academic_docs",
+    "name": "Academic & Research Documents",
+    "enabled": true,
+    "priority": 10,
+    "conditions": {
+      "categories": ["Documents"],
+      "keywords": ["thesis", "dissertation", "syllabus", "homework", "assignment", "lecture", "curriculum", "exam", "paper", "journal", "abstract", "calculus", "physics", "bibliography"],
+      "extensions": [".pdf", ".docx", ".tex"]
+    },
+    "destination_template": "Documents/Academic",
+    "conflict_policy": "suggest_name",
+    "user_defined": false
+  },
+  {
+    "id": "rule_finance_docs",
+    "name": "Financial Documents & Statements",
+    "enabled": true,
+    "priority": 20,
+    "conditions": {
+      "categories": ["Documents"],
+      "keywords": ["invoice", "receipt", "statement", "tax", "w2", "1099", "salary", "payroll", "budget", "ledger", "balance", "portfolio", "dividend", "revenue", "expense", "billing", "audit"],
+      "extensions": [".pdf", ".xlsx", ".csv", ".docx"]
+    },
+    "destination_template": "Documents/Finance",
+    "conflict_policy": "suggest_name",
+    "user_defined": false
+  },
+  {
+    "id": "rule_work_docs",
+    "name": "Work & Professional Documents",
+    "enabled": true,
+    "priority": 30,
+    "conditions": {
+      "categories": ["Documents"],
+      "keywords": ["proposal", "specification", "minutes", "contract", "agreement", "strategy", "roadmap", "deliverable", "client", "quarterly", "brief", "presentation", "deck", "pitch"],
+      "extensions": [".pdf", ".docx", ".pptx", ".xlsx"]
+    },
+    "destination_template": "Documents/Work",
+    "conflict_policy": "suggest_name",
+    "user_defined": false
+  },
+  {
+    "id": "rule_personal_docs",
+    "name": "Personal Documents & Records",
+    "enabled": true,
+    "priority": 40,
+    "conditions": {
+      "categories": ["Documents"],
+      "keywords": ["passport", "license", "lease", "medical", "health", "insurance", "resume", "cv", "travel", "itinerary", "booking", "ticket", "warranty", "certificate"],
+      "extensions": [".pdf", ".docx", ".jpg", ".png"]
+    },
+    "destination_template": "Documents/Personal",
+    "conflict_policy": "suggest_name",
+    "user_defined": false
+  },
+  {
+    "id": "rule_screenshots",
+    "name": "Captured Screenshots",
+    "enabled": true,
+    "priority": 50,
+    "conditions": {
+      "categories": ["Images"],
+      "keywords": ["screenshot", "screen shot", "capture", "snip", "cleanshot", "lightshot", "scrn"],
+      "extensions": [".png", ".jpg", ".jpeg", ".webp"]
+    },
+    "destination_template": "Images/Screenshots",
+    "conflict_policy": "suggest_name",
+    "user_defined": false
+  },
+  {
+    "id": "rule_photos",
+    "name": "Camera Photos",
+    "enabled": true,
+    "priority": 60,
+    "conditions": {
+      "categories": ["Images"],
+      "extensions": [".jpg", ".jpeg", ".heic", ".raw", ".cr2", ".nef", ".arw", ".dng"]
+    },
+    "destination_template": "Images/Photos",
+    "conflict_policy": "suggest_name",
+    "user_defined": false
+  },
+  {
+    "id": "rule_design_assets",
+    "name": "Design & Vector Assets",
+    "enabled": true,
+    "priority": 70,
+    "conditions": {
+      "categories": ["Images"],
+      "extensions": [".svg", ".ai", ".psd", ".fig", ".sketch", ".eps", ".indd"]
+    },
+    "destination_template": "Images/Design",
+    "conflict_policy": "suggest_name",
+    "user_defined": false
+  },
+  {
+    "id": "rule_video_recordings",
+    "name": "Video Recordings & Screencasts",
+    "enabled": true,
+    "priority": 80,
+    "conditions": {
+      "categories": ["Video"],
+      "keywords": ["recording", "screencast", "zoom", "obs", "webcam", "capture", "replay"],
+      "extensions": [".mp4", ".mkv", ".mov", ".avi", ".webm"]
+    },
+    "destination_template": "Video/Recordings",
+    "conflict_policy": "suggest_name",
+    "user_defined": false
+  },
+  {
+    "id": "rule_music_audio",
+    "name": "Music & Audio Tracks",
+    "enabled": true,
+    "priority": 90,
+    "conditions": {
+      "categories": ["Audio"],
+      "extensions": [".mp3", ".flac", ".wav", ".m4a", ".aac", ".ogg"]
+    },
+    "destination_template": "Audio/Music",
+    "conflict_policy": "suggest_name",
+    "user_defined": false
+  },
+  {
+    "id": "rule_installers",
+    "name": "Installers & Packages",
+    "enabled": true,
+    "priority": 100,
+    "conditions": {
+      "categories": ["Installers"],
+      "extensions": [".exe", ".msi", ".iso", ".dmg", ".pkg"]
+    },
+    "destination_template": "Installers",
+    "conflict_policy": "suggest_name",
+    "user_defined": false
+  },
+  {
+    "id": "rule_archives",
+    "name": "Compressed Archives",
+    "enabled": true,
+    "priority": 110,
+    "conditions": {
+      "categories": ["Archives"],
+      "extensions": [".zip", ".rar", ".7z", ".tar", ".gz", ".bz2", ".xz"]
+    },
+    "destination_template": "Archives",
+    "conflict_policy": "suggest_name",
+    "user_defined": false
+  },
+  {
+    "id": "rule_source_code",
+    "name": "Development Source Code",
+    "enabled": true,
+    "priority": 120,
+    "conditions": {
+      "categories": ["Development"],
+      "extensions": [".py", ".rs", ".js", ".ts", ".tsx", ".jsx", ".cpp", ".c", ".h", ".go", ".java", ".cs", ".rb", ".php", ".html", ".css", ".sql", ".sh", ".ps1"]
+    },
+    "destination_template": "Development/Source Code",
+    "conflict_policy": "suggest_name",
+    "user_defined": false
+  }
+]
